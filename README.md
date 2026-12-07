@@ -11,8 +11,8 @@
 
 ### Current Status
 
-- **Phase:** `ORTHO-P1.1.5-A` — Final ADR-001/ADR-002 governance clarifications (`ORTHO-P1.1.4` approved; awaiting `ORTHO-P1.1.5-A` review & manual GitHub checkpoint)
-- **Implementation Status:** Documentation and repository scaffolding only. **No application code, AI pipelines, databases, model weights, or cloud infrastructure are implemented yet.**
+- **Phase:** `ORTHO-P1.1.6` — Day 1 engineering milestones `COMPLETE` (`PR #1` merged to `develop` at `89be055`; Day 2 / `ORTHO-P1.2.1` `PENDING`)
+- **Implementation Status:** Documentation and repository scaffolding only (`31` baseline files integrated). **No application code, AI pipelines, databases, deployed AI models, or cloud resources exist yet.** All actual model inference remains cloud-only.
 - **Target Timeline:** 30 days (December 2–31, 2026)
 - **Target Cloud Host:** Microsoft Azure (planned)
 
@@ -34,7 +34,7 @@ All modules listed below are **PLANNED** and not yet implemented:
 
 ## Planned Technology Baseline (Not Yet Installed)
 
-> These technologies represent the planned architecture baseline. Library versions are intentionally unpinned during Phase `ORTHO-P1.1.4` and will be verified in their respective implementation phases. Architecture approval does not authorize paid cloud provisioning, GPU deployment, model downloads, or implementation of future phases.
+> These technologies represent the planned architecture baseline as of Day 1 closure (`ORTHO-P1.1.6`). Library versions are intentionally unpinned and will be verified in their respective implementation phases. Architecture approval (`ADR-001`–`ADR-009`) does not authorize paid cloud provisioning, GPU deployment, model downloads, or implementation of future phases.
 
 - **Frontend:** React, TypeScript, Tailwind CSS, Three.js, Cornerstone3D
 - **Backend:** Python 3.12 baseline, FastAPI, Pydantic, SQLAlchemy, Alembic

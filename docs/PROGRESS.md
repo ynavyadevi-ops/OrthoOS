@@ -1,6 +1,6 @@
 # OrthoOS — Project Progress & Approval Gate (`PROGRESS.md`)
 
-> **Governance Rule:** Agents must check this file before any work and must **STOP** when a phase reaches `PENDING_REVIEW`. Only the product owner may authorize transitions, manual GitHub checkpoints, cloud spending, or Phase 1.2 execution.
+> **Governance Rule:** Agents must check this file before any work and must **STOP** at phase gates. Only the product owner may authorize transitions, Git checkpoints, cloud spending, or Phase 1.2 execution.
 
 ---
 
@@ -8,26 +8,25 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Current Day** | Day 1 — `IN_PROGRESS` (Project Sprint: December 2–31, 2026; Execution Date: 2026-12-07; **not complete before GitHub checkpoint**) |
-| **Phase ID** | `ORTHO-P1.1.5-A` (within `ORTHO-P1.1.5`: `IN_PROGRESS`) |
-| **Task** | Clarify regulatory exposure (`ADR-001`) and residual de-identification privacy risks (`ADR-002`) across governance documentation prior to manual GitHub checkpoint |
-| **Implementation Status** | `PENDING_REVIEW` (Limited `ORTHO-P1.1.5-A` documentation updates applied and verified; awaiting review and manual `ORTHO-P1.1.5` GitHub checkpoint) |
-| **Verification Status** | `PASSED_LOCAL_CHECKS` (All 9 ADRs verified `APPROVED`, all 38 requirement IDs verified unique & `PLANNED`, documentation consistency, secret scan, `.gitignore`/`.env.example`, and zero trailing whitespace verified) |
-| **Git Checkpoint** | Branch `feature/1.1-governance` at base commit `8393555` (`chore: initialize OrthoOS repository`) with uncommitted Phase 1.1 deliverables awaiting manual GitHub checkpoint |
-| **Blockers** | None for `ORTHO-P1.1.5-A`. Note for upcoming `Phase 1.2+`: Docker is not yet installed locally (permitted to be introduced in the next approved implementation phase), and CLI binaries (`git`, `node`, `python`) required explicit path resolution in the agent shell environment. |
-| **Approval Status** | `PENDING_REVIEW` (`ORTHO-P1.1.4` = `APPROVED`; `ORTHO-P1.1.5-A` = `PENDING_REVIEW`; `ORTHO-P1.1.5` = `IN_PROGRESS`; `Day 1` = `IN_PROGRESS`; paid cloud provisioning, GPU deployment, model downloads, and Phase 1.2 remain unauthorized) |
-| **Next Permitted Action** | Product-owner / orchestration review of `ORTHO-P1.1.5-A` edits, followed by manual `ORTHO-P1.1.5` GitHub checkpoint (`git add` / `git commit` / `git push` on `feature/1.1-governance`) by the product owner before closing Day 1 or starting Phase 1.2. |
+| **Current Day** | **Day 1 engineering milestones: `COMPLETE`** (Project Sprint: December 2–31, 2026; Date: 2026-12-07) \| **Day 2: `PENDING`** |
+| **Phase ID** | `ORTHO-P1.1.6` (Day 1 Closure on `docs/1.1-day1-closure`) |
+| **Next Phase** | `ORTHO-P1.2.1` (`PENDING` product-owner authorization and final Day 1 closure Git checkpoint) |
+| **Implementation Status** | Day 1 governance, architecture, and scaffolding engineering milestones `COMPLETE`; documentation and scaffolding only (no application code, no AI models deployed, no cloud resources provisioned) |
+| **Verification Status** | `PASSED_LOCAL_CHECKS` (GitHub checkpoint ancestry verified, `31` files integrated, `9` ADRs `APPROVED`, `38` requirements `PLANNED` [`29` FR + `9` NFR], documentation consistency, zero trailing whitespace, and secret scan verified) |
+| **Git Checkpoint Evidence** | Governance commit `479c267` (`feature/1.1-governance`) -> PR `#1` (`MERGED`) -> Merge commit `89be055` on `develop` (local & `origin/develop` synchronized; ancestry exit codes `0`); current closure branch `docs/1.1-day1-closure` awaiting final Git checkpoint |
+| **Approval Status** | `ORTHO-P1.1.1`: `COMPLETE` \| `ORTHO-P1.1.2`: `COMPLETE` \| `ORTHO-P1.1.3`: `PASS_AFTER_REVISION` \| `ORTHO-P1.1.3-R1`: `APPROVED` \| `ORTHO-P1.1.4`: `APPROVED` \| `ORTHO-P1.1.5-A`: `APPROVED` \| `ORTHO-P1.1.5`: `COMPLETE` \| `ORTHO-P1.1.6`: `COMPLETE` |
+| **Remaining Prerequisites** | 1. Verify Docker Desktop and WSL 2 readiness.<br>2. Verify coding-agent terminal `PATH`.<br>3. No cloud resources provisioned (`0`).<br>4. No AI models deployed (`0`).<br>5. All actual model inference remains cloud-only.<br>6. Product owner retains optional personal reflection notes and reading assignments in [docs/LEARNING_LOG.md](file:///C:/Projects/OrthoOS/docs/LEARNING_LOG.md) (unmodified). |
+| **Next Permitted Action** | Product owner reviews and executes the final Git checkpoint for `docs/1.1-day1-closure`, then explicitly authorizes **`ORTHO-P1.2.1`** (Day 2). |
 
 ---
 
-## Phase Checklist (`ORTHO-P1.1.5-A`)
+## Verified Day 1 Baseline Metrics
 
-- [x] Preflight verification (`C:\Projects\OrthoOS`, `feature/1.1-governance`, 9 ADRs `APPROVED`, 38 requirements `PLANNED`)
-- [x] `ADR-001` updated to clarify research-only scope reduces regulatory exposure without automatically eliminating regulatory obligations
-- [x] `ADR-002` updated to clarify de-identification reduces privacy risks without eliminating them entirely
-- [x] Consistency aligned across `docs/DECISIONS.md`, `docs/APP.md`, `docs/DATA_GOVERNANCE.md`, `docs/SECURITY.md`, and `README.md`
-- [x] Verification suite passed across tracked and untracked files
-- [ ] **Review of `ORTHO-P1.1.5-A` and manual `ORTHO-P1.1.5` GitHub checkpoint (`PENDING_REVIEW`)**
+- **Files integrated in PR `#1`:** `31` (`14` governance/documentation/config files + `17` `.gitkeep` directory placeholders)
+- **Architecture Decision Records (`docs/DECISIONS.md`):** `9` (`ADR-001` through `ADR-009`, all `APPROVED`)
+- **Planned Functional Requirements (`docs/SPEC.md`):** `29` (`FR-001` through `FR-029`, all `PLANNED`)
+- **Planned Non-Functional Requirements (`docs/SPEC.md`):** `9` (`NFR-001` through `NFR-009`, all `PLANNED`)
+- **Cloud Expenditure & Deployed Models:** `\$0` cloud spend, `0` cloud resources provisioned, `0` AI models deployed
 
 ---
 
@@ -35,9 +34,12 @@
 
 | Date | Phase ID | Summary | Status | Git Ref |
 | :--- | :--- | :--- | :--- | :--- |
-| 2026-12-07 | `ORTHO-P1.1.1-2` | Repository initialized with `README.md` and governance branch | `BASELINE` | `8393555` |
-| 2026-12-07 | `ORTHO-P1.1.3` | Initial governance, documentation, and context engineering scaffold | `PASS_AFTER_REVISION` | Uncommitted on `feature/1.1-governance` |
-| 2026-12-07 | `ORTHO-P1.1.3-R1` | Architecture & governance refinement (cloud-only AI, Day 15+ MLOps specs, single ADLS Gen2 + Medallion + Snowflake/Fabric, ADR-003–009) | `REVIEW_PASSED` | Uncommitted on `feature/1.1-governance` |
-| 2026-12-07 | `ORTHO-P1.1.4` | Final architecture approval (`ADR-003`–`ADR-009`), final clarifications, and acceptance verification | `APPROVED` | Uncommitted on `feature/1.1-governance` |
-| 2026-12-07 | `ORTHO-P1.1.5-A` | Limited governance clarifications on `ADR-001` regulatory obligations and `ADR-002` residual privacy risks | `PENDING_REVIEW` | Uncommitted on `feature/1.1-governance` |
-| 2026-12-07 | `ORTHO-P1.1.5` | Manual GitHub checkpoint and Day 1 closure | `IN_PROGRESS` | Pending product-owner commit/push |
+| 2026-12-07 | `ORTHO-P1.1.1` | Repository initialization (`README.md`, `main` & `develop` baseline) | `COMPLETE` | `8393555` |
+| 2026-12-07 | `ORTHO-P1.1.2` | Governance branch setup (`feature/1.1-governance`) and pre-scaffold alignment | `COMPLETE` | `8393555` |
+| 2026-12-07 | `ORTHO-P1.1.3` | Initial governance, documentation, and context engineering scaffold | `PASS_AFTER_REVISION` | `479c267` |
+| 2026-12-07 | `ORTHO-P1.1.3-R1` | Architecture & governance refinement (cloud-only AI, Day 15+ MLOps specs, single ADLS Gen2 + Medallion + Snowflake/Fabric, ADR-003–009) | `APPROVED` | `479c267` |
+| 2026-12-07 | `ORTHO-P1.1.4` | Final architecture approval (`ADR-003`–`ADR-009`), final clarifications, and acceptance verification | `APPROVED` | `479c267` |
+| 2026-12-07 | `ORTHO-P1.1.5-A` | Limited governance clarifications on `ADR-001` regulatory obligations and `ADR-002` residual privacy risks | `APPROVED` | `479c267` |
+| 2026-12-07 | `ORTHO-P1.1.5` | Phase 1.1 GitHub integration checkpoint (`PR #1` merged to `develop`, local & remote `develop` synchronized) | `COMPLETE` | `89be055` |
+| 2026-12-07 | `ORTHO-P1.1.6` | Day 1 closure documentation & verification on `docs/1.1-day1-closure` | `COMPLETE` | Uncommitted on `docs/1.1-day1-closure` |
+| — | `ORTHO-P1.2.1` | Day 2 — Next approved implementation phase | `PENDING` | — |
