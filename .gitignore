@@ -1,0 +1,134 @@
+# ==============================================================================
+# OrthoOS .gitignore
+# Protects secrets, local environments, build outputs, raw medical imaging,
+# downloaded datasets, model weights, local databases, and IDE state.
+# ==============================================================================
+
+# --- Environment & Secrets ----------------------------------------------------
+# Exclude all actual .env files while keeping the non-secret template.
+.env
+.env.*
+!.env.example
+
+# Credentials, keys, certificates, and cloud auth caches
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+*.pub
+*.publishsettings
+*credentials*.json
+*secret*.json
+*secrets*.yaml
+*secrets*.yml
+*service-account*.json
+.azure/
+
+# --- Python & Virtual Environments --------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+dist/
+build/
+
+# --- Node.js & Frontend Builds ------------------------------------------------
+node_modules/
+frontend/dist/
+frontend/build/
+.next/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Local Databases & Backups ------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+*.sql.gz
+*.bak
+*.dump
+pgdata/
+postgres_data/
+
+# --- Medical Imaging, Patient Data & Downloaded Datasets ----------------------
+# Never commit raw imaging files, DICOM studies, or external datasets.
+*.dcm
+*.dicom
+*.DCM
+*.nii
+*.nii.gz
+*.nrrd
+*.mhd
+*.mha
+*.ima
+*.raw
+data/raw/
+data/imaging/
+data/dicom/
+data/studies/
+data/patient*/
+raw_imaging/
+datasets/
+uploads/
+
+# --- AI Model Weights & Checkpoints -------------------------------------------
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.bin
+*.ckpt
+*.h5
+*.hdf5
+*.joblib
+*.pkl
+*.parquet
+models/
+weights/
+checkpoints/
+
+# --- Archives -----------------------------------------------------------------
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# --- Logs, Temporary Files & Test Artifacts -----------------------------------
+*.log
+logs/
+tmp/
+temp/
+test-results/
+playwright-report/
+blob-report/
+
+# --- IDE & OS Artifacts -------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
