@@ -3,7 +3,12 @@ name = "orthoos"
 version = "0.1.0"
 description = "Orthopedic research and education platform"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "fastapi==0.165.2",
+    "uvicorn==0.56.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+]
 
 [dependency-groups]
 dev = [
@@ -12,6 +17,7 @@ dev = [
     "pytest==9.2.0",
     "bandit==1.9.4",
     "pip-audit==2.10.1",
+    "httpx2==2.18.1",
 ]
 
 [tool.uv]

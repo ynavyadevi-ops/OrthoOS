@@ -1,4 +1,4 @@
-"""Foundation environment and packaging checks for OrthoOS Phase 1.2.2."""
+"""Foundation environment and packaging checks for OrthoOS Phase 1.2.3."""
 
 from __future__ import annotations
 
@@ -11,12 +11,20 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PYPROJECT_PATH = REPO_ROOT / "pyproject.toml"
 PYTHON_VERSION_PATH = REPO_ROOT / ".python-version"
 
+EXPECTED_RUNTIME_DEPENDENCIES = [
+    "fastapi==0.165.2",
+    "uvicorn==0.56.0",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+]
+
 EXPECTED_DEV_DEPENDENCIES = [
     "ruff==0.17.6",
     "mypy==2.4.1",
     "pytest==9.2.0",
     "bandit==1.9.4",
     "pip-audit==2.10.1",
+    "httpx2==2.18.1",
 ]
 
 
@@ -60,13 +68,13 @@ def test_declared_python_version_requirement() -> None:
 
 
 def test_approved_development_dependencies_declared() -> None:
-    """Verify all five approved pinned development dependencies are declared."""
+    """Verify all six approved pinned development dependencies are declared."""
     data = _load_pyproject()
     dev_deps = data["dependency-groups"]["dev"]
     assert dev_deps == EXPECTED_DEV_DEPENDENCIES
 
 
-def test_runtime_dependencies_remain_empty() -> None:
-    """Verify no runtime dependencies are declared during the Phase 1.2.2 foundation."""
+def test_approved_runtime_dependencies_declared() -> None:
+    """Verify the four approved pinned runtime dependencies are declared for Phase 1.2.3."""
     data = _load_pyproject()
-    assert data["project"]["dependencies"] == []
+    assert data["project"]["dependencies"] == EXPECTED_RUNTIME_DEPENDENCIES

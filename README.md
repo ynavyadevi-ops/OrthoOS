@@ -11,8 +11,8 @@
 
 ### Current Status
 
-- **Phase:** `ORTHO-P1.2.2` — Day 2 Python Engineering Foundation (`TECHNICALLY_APPROVED`; `ORTHO-P1.2.2 Git checkpoint`: `PENDING`; Day 1 `COMPLETE` via `PR #1` `89be055` and `PR #2` `0eb5409`; `ORTHO-P1.2.1` `COMPLETE` at `81cc0ec`; Day 2 `IN_PROGRESS`; `ORTHO-P1.2.3` `PENDING_AUTHORIZATION`)
-- **Implementation Status:** Governance documentation, line-ending policy (`.gitattributes`), Python engineering foundation (`pyproject.toml`, `.python-version`, `uv.lock`, isolated `uv 0.13.13` in `.tools/uv-venv`, adopted `.venv` with `Python 3.12.10`), and `tests/unit/test_python_foundation.py` (`7` foundation tests passing) only (**no application functionality, no runtime dependencies, no AI pipelines, no databases, no deployed AI models, and `0` cloud resources exist yet**). All actual AI inference remains cloud-only.
+- **Phase:** `ORTHO-P1.2.3` — Day 2 FastAPI Backend Engineering (`TECHNICALLY_APPROVED` [`PASS_WITH_REVIEWED_EXCEPTIONS`]; `ORTHO-P1.2.3 Git checkpoint`: `PENDING`; Day 1 `COMPLETE`; `ORTHO-P1.2.1` `COMPLETE` at `81cc0ec`; `ORTHO-P1.2.2` `COMPLETE` at `77ca69e`; Day 2 `IN_PROGRESS`; `ORTHO-P1.2.4` `PENDING_AUTHORIZATION`)
+- **Implementation Status:** Modular FastAPI backend (`backend/app/` with `create_app`, typed `Settings` via `ORTHOOS_*`, `TrustedHostMiddleware`, `GET /api/v1/health` liveness route, `/docs`, `/openapi.json`), updated `pyproject.toml` and `uv.lock`, `40` passing automated tests (`pytest`), `ruff`, `mypy backend tests` (`exit 0`, empty-backend exception resolved), `bandit -r backend` (`0` issues, `exit 0`), `pip-audit` (`0` vulnerabilities across `3` audits), and controlled `127.0.0.1:8000` Uvicorn smoke test (`launcher RC 3` after `CTRL_BREAK_EVENT`) complete. **No databases, auth, CRUD, imaging, frontend, CORS, deployed AI models, or cloud resources (`0`) exist yet.** All actual AI inference remains cloud-only.
 - **Target Timeline:** 30 days (December 2–31, 2026)
 - **Target Cloud Host:** Microsoft Azure (planned)
 
@@ -34,7 +34,17 @@ All modules listed below are **PLANNED** and not yet implemented:
 
 ## Planned Technology Baseline (Not Yet Installed)
 
-> These technologies represent the planned architecture baseline as of `ORTHO-P1.2.2` (`TECHNICALLY_APPROVED`, `Git checkpoint: PENDING`). Core local toolchains (Git `2.56.1.windows.2`, Python `3.12.10` in adopted `.venv`, isolated `uv 0.13.13` in `.tools/uv-venv`, Node.js `v26.14.0`, `npm.cmd`/`npx.cmd` `11.21.3`, WSL 2 Ubuntu `26.04.1 LTS`, and Docker Desktop `4.101.0` / Engine `29.10.1`) and locked Python development tools (`ruff==0.17.6`, `mypy==2.4.1`, `pytest==9.2.0`, `bandit==1.9.4`, `pip-audit==2.10.1`, plus transitive `pip==26.3`; `37` transitive / `42` third-party packages) are verified; runtime `dependencies` remain empty (`[]`). Accepted `ORTHO-P1.2.2` review exceptions: `mypy tests` exited `0` (`mypy backend tests` exited `2` due to empty `backend/`), and unfiltered `bandit -r backend tests` exited `1` with `11` test-only Low `B101` findings. Python `3.12.10` and system-level `pip 25.0.1` remain separate maintenance risks prior to public deployment; Windows PowerShell convention requires `npm.cmd`/`npx.cmd` and direct `.venv\Scripts\python.exe` / `.tools\uv-venv\Scripts\uv.exe` paths; sandbox-restricted operations require scoped approval; and Node.js frontend dependency compatibility remains unverified until `ORTHO-P1.2.4`. Architecture approval (`ADR-001`–`ADR-009`) does not authorize paid cloud provisioning, GPU deployment, model downloads, actual local AI inference, or implementation of future phases.
+> These technologies represent the planned architecture baseline as of `ORTHO-P1.2.3` (`TECHNICALLY_APPROVED`, `Git checkpoint: PENDING`). Core local toolchains (Git `2.56.1.windows.2`, Python `3.12.10` in adopted `.venv`, isolated `uv 0.13.13` in `.tools/uv-venv`, Node.js `v26.14.0`, `npm.cmd`/`npx.cmd` `11.21.3`, WSL 2 Ubuntu `26.04.1 LTS`, and Docker Desktop `4.101.0` / Engine `29.10.1`), locked Python runtime dependencies (`fastapi==0.165.2`, `uvicorn==0.56.0`, `pydantic==2.14.4`, `pydantic-settings==2.16.4`), and locked dev/audit tools (`ruff==0.17.6`, `mypy==2.4.1`, `pytest==9.2.0`, `bandit==1.9.4`, `pip-audit==2.10.1`, `httpx2==2.18.1`; `61` `uv.lock` entries) are verified, including live localhost Uvicorn HTTP smoke testing (`127.0.0.1:8000`). Reviewed exceptions: unfiltered `bandit -r backend tests` exited `1` with `51` test-only Low `B101` assertion findings (`bandit -r backend`: `0` issues, `exit 0`). Remaining limitations: `GET /api/v1/health` is a deterministic localhost-only liveness endpoint (not a DB/AI readiness check); default `/docs` Swagger UI HTML was verified while external CDN browser asset rendering was not; `TestClient` and live loopback/network checks required scoped permissions outside the sandbox; Python `3.12.10` and system-level `pip 25.0.1` remain separate maintenance risks prior to public deployment; Windows-only `pip-audit` does not certify Linux runtime execution; missing PEP 740 provenance metadata and unverified cryptographic attestations remain noted; and Node.js frontend dependency compatibility remains unverified until `ORTHO-P1.2.4` (`PENDING_AUTHORIZATION`). Architecture approval (`ADR-001`–`ADR-009`) does not authorize paid cloud provisioning, GPU deployment, model downloads, actual local AI inference, or implementation of future phases.
+
+### Running the Local FastAPI Backend (`127.0.0.1:8000` Only)
+
+```powershell
+# Start the local development liveness server (loopback only)
+C:\Projects\OrthoOS\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-proxy-headers
+
+# Stop in the foreground shell with Ctrl+C, or stop by PID:
+Stop-Process -Id <SERVER_PID>
+```
 
 - **Frontend:** React, TypeScript, Tailwind CSS, Three.js, Cornerstone3D
 - **Backend:** Python 3.12 baseline, FastAPI, Pydantic, SQLAlchemy, Alembic
@@ -57,7 +67,24 @@ OrthoOS/
 │   ├── prompts/                # Planned versioned prompt templates (placeholder)
 │   └── rag/                    # Planned citation-based RAG pipeline (placeholder)
 ├── analytics/                  # Planned BI models & analytics scripts (placeholder)
-├── backend/                    # Planned FastAPI service (placeholder)
+├── backend/
+│   ├── .gitkeep                # Placeholder preserved
+│   ├── __init__.py
+│   └── app/
+│       ├── __init__.py
+│       ├── main.py             # FastAPI create_app factory & TrustedHostMiddleware
+│       ├── api/
+│       │   ├── __init__.py
+│       │   ├── router.py       # Versioned API router composition
+│       │   └── v1/
+│       │       ├── __init__.py
+│       │       └── health.py   # GET /api/v1/health liveness endpoint
+│       ├── core/
+│       │   ├── __init__.py
+│       │   └── config.py       # Typed Pydantic Settings (ORTHOOS_*)
+│       └── schemas/
+│           ├── __init__.py
+│           └── health.py       # Typed HealthResponse schema
 ├── data_engineering/
 │   ├── azure_data_factory/     # Planned ADF pipeline definitions (placeholder)
 │   ├── data_quality/           # Planned data validation checks (placeholder)
@@ -70,8 +97,11 @@ OrthoOS/
 ├── scripts/                    # Planned local developer helper scripts (placeholder)
 ├── tests/
 │   ├── .gitkeep                # Placeholder preserved
+│   ├── integration/
+│   │   └── test_health.py      # Phase 1.2.3 health, host, Swagger & OpenAPI tests
 │   └── unit/
-│       └── test_python_foundation.py  # Phase 1.2.2 Python foundation tests
+│       ├── test_config.py      # Phase 1.2.3 Pydantic Settings unit tests
+│       └── test_python_foundation.py  # Phase 1.2.2/1.2.3 Python foundation tests
 ├── .env.example                # Non-secret environment variable template
 ├── .gitattributes              # Cross-platform line-ending policy (LF/CRLF)
 ├── .gitignore                  # Secret, dataset, build, and cache exclusions
