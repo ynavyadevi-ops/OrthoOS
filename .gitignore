@@ -28,6 +28,8 @@
 
 # --- Python & Virtual Environments --------------------------------------------
 .venv/
+.tools/
+.cache/
 venv/
 env/
 ENV/

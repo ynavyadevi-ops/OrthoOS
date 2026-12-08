@@ -11,8 +11,8 @@
 
 ### Current Status
 
-- **Phase:** `ORTHO-P1.2.1` — Day 2 Environment Readiness & Engineering Foundation (`APPROVED`; `ORTHO-P1.2.1 Git checkpoint`: `PENDING`; Day 1 `COMPLETE` via `PR #1` `89be055` and `PR #2` `0eb5409`; Day 2 `IN_PROGRESS`; `ORTHO-P1.2.2` `PENDING_AUTHORIZATION`)
-- **Implementation Status:** Governance documentation, `.gitattributes` line-ending policy, and verified local environment readiness baseline only (**no application code, no installed dependencies, no AI pipelines, no databases, no deployed AI models, and `0` cloud resources exist yet**). No cloud provisioning or actual local AI inference is authorized.
+- **Phase:** `ORTHO-P1.2.2` — Day 2 Python Engineering Foundation (`TECHNICALLY_APPROVED`; `ORTHO-P1.2.2 Git checkpoint`: `PENDING`; Day 1 `COMPLETE` via `PR #1` `89be055` and `PR #2` `0eb5409`; `ORTHO-P1.2.1` `COMPLETE` at `81cc0ec`; Day 2 `IN_PROGRESS`; `ORTHO-P1.2.3` `PENDING_AUTHORIZATION`)
+- **Implementation Status:** Governance documentation, line-ending policy (`.gitattributes`), Python engineering foundation (`pyproject.toml`, `.python-version`, `uv.lock`, isolated `uv 0.13.13` in `.tools/uv-venv`, adopted `.venv` with `Python 3.12.10`), and `tests/unit/test_python_foundation.py` (`7` foundation tests passing) only (**no application functionality, no runtime dependencies, no AI pipelines, no databases, no deployed AI models, and `0` cloud resources exist yet**). All actual AI inference remains cloud-only.
 - **Target Timeline:** 30 days (December 2–31, 2026)
 - **Target Cloud Host:** Microsoft Azure (planned)
 
@@ -34,7 +34,7 @@ All modules listed below are **PLANNED** and not yet implemented:
 
 ## Planned Technology Baseline (Not Yet Installed)
 
-> These technologies represent the planned architecture baseline as of `ORTHO-P1.2.1` (`APPROVED`). Core local toolchains (Git `2.56.1.windows.2`, Python `3.12.10`, Node.js `v26.14.0`, `npm.cmd`/`npx.cmd` `11.21.3`, WSL 2 Ubuntu `26.04.1 LTS`, and Docker Desktop `4.101.0` / Engine `29.10.1` via its verified executable path) are verified ready; Windows PowerShell convention requires `npm.cmd`/`npx.cmd` and direct venv interpreter invocation where activation scripts are restricted, sandbox-restricted operations require supported scoped approval, and Node.js frontend dependency compatibility remains unverified until `ORTHO-P1.2.4`. Architecture approval (`ADR-001`–`ADR-009`) does not authorize paid cloud provisioning, GPU deployment, model downloads, actual local AI inference, or implementation of future phases.
+> These technologies represent the planned architecture baseline as of `ORTHO-P1.2.2` (`TECHNICALLY_APPROVED`, `Git checkpoint: PENDING`). Core local toolchains (Git `2.56.1.windows.2`, Python `3.12.10` in adopted `.venv`, isolated `uv 0.13.13` in `.tools/uv-venv`, Node.js `v26.14.0`, `npm.cmd`/`npx.cmd` `11.21.3`, WSL 2 Ubuntu `26.04.1 LTS`, and Docker Desktop `4.101.0` / Engine `29.10.1`) and locked Python development tools (`ruff==0.17.6`, `mypy==2.4.1`, `pytest==9.2.0`, `bandit==1.9.4`, `pip-audit==2.10.1`, plus transitive `pip==26.3`; `37` transitive / `42` third-party packages) are verified; runtime `dependencies` remain empty (`[]`). Accepted `ORTHO-P1.2.2` review exceptions: `mypy tests` exited `0` (`mypy backend tests` exited `2` due to empty `backend/`), and unfiltered `bandit -r backend tests` exited `1` with `11` test-only Low `B101` findings. Python `3.12.10` and system-level `pip 25.0.1` remain separate maintenance risks prior to public deployment; Windows PowerShell convention requires `npm.cmd`/`npx.cmd` and direct `.venv\Scripts\python.exe` / `.tools\uv-venv\Scripts\uv.exe` paths; sandbox-restricted operations require scoped approval; and Node.js frontend dependency compatibility remains unverified until `ORTHO-P1.2.4`. Architecture approval (`ADR-001`–`ADR-009`) does not authorize paid cloud provisioning, GPU deployment, model downloads, actual local AI inference, or implementation of future phases.
 
 - **Frontend:** React, TypeScript, Tailwind CSS, Three.js, Cornerstone3D
 - **Backend:** Python 3.12 baseline, FastAPI, Pydantic, SQLAlchemy, Alembic
@@ -68,10 +68,16 @@ OrthoOS/
 ├── frontend/                   # Planned React/TypeScript/Three.js UI (placeholder)
 ├── infrastructure/             # Planned IaC and container configs (placeholder)
 ├── scripts/                    # Planned local developer helper scripts (placeholder)
-├── tests/                      # Planned automated test suites (placeholder)
+├── tests/
+│   ├── .gitkeep                # Placeholder preserved
+│   └── unit/
+│       └── test_python_foundation.py  # Phase 1.2.2 Python foundation tests
 ├── .env.example                # Non-secret environment variable template
 ├── .gitattributes              # Cross-platform line-ending policy (LF/CRLF)
 ├── .gitignore                  # Secret, dataset, build, and cache exclusions
+├── .python-version             # Pinned Python series (3.12)
+├── pyproject.toml              # Project metadata & locked dev tool configuration
+├── uv.lock                     # Cross-platform reproducible lockfile
 ├── AGENTS.md                   # Canonical shared AI agent governance rules
 ├── CLAUDE.md                   # Pointer to shared agent governance rules
 └── GEMINI.md                   # Pointer to shared agent governance rules
