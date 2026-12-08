@@ -11,8 +11,8 @@
 
 ### Current Status
 
-- **Phase:** `ORTHO-P1.1.6` — Day 1 engineering milestones `COMPLETE` (`PR #1` merged to `develop` at `89be055`; Day 2 / `ORTHO-P1.2.1` `PENDING`)
-- **Implementation Status:** Documentation and repository scaffolding only (`31` baseline files integrated). **No application code, AI pipelines, databases, deployed AI models, or cloud resources exist yet.** All actual model inference remains cloud-only.
+- **Phase:** `ORTHO-P1.2.1` — Day 2 Environment Readiness & Engineering Foundation (`APPROVED`; `ORTHO-P1.2.1 Git checkpoint`: `PENDING`; Day 1 `COMPLETE` via `PR #1` `89be055` and `PR #2` `0eb5409`; Day 2 `IN_PROGRESS`; `ORTHO-P1.2.2` `PENDING_AUTHORIZATION`)
+- **Implementation Status:** Governance documentation, `.gitattributes` line-ending policy, and verified local environment readiness baseline only (**no application code, no installed dependencies, no AI pipelines, no databases, no deployed AI models, and `0` cloud resources exist yet**). No cloud provisioning or actual local AI inference is authorized.
 - **Target Timeline:** 30 days (December 2–31, 2026)
 - **Target Cloud Host:** Microsoft Azure (planned)
 
@@ -34,7 +34,7 @@ All modules listed below are **PLANNED** and not yet implemented:
 
 ## Planned Technology Baseline (Not Yet Installed)
 
-> These technologies represent the planned architecture baseline as of Day 1 closure (`ORTHO-P1.1.6`). Library versions are intentionally unpinned and will be verified in their respective implementation phases. Architecture approval (`ADR-001`–`ADR-009`) does not authorize paid cloud provisioning, GPU deployment, model downloads, or implementation of future phases.
+> These technologies represent the planned architecture baseline as of `ORTHO-P1.2.1` (`APPROVED`). Core local toolchains (Git `2.56.1.windows.2`, Python `3.12.10`, Node.js `v26.14.0`, `npm.cmd`/`npx.cmd` `11.21.3`, WSL 2 Ubuntu `26.04.1 LTS`, and Docker Desktop `4.101.0` / Engine `29.10.1` via its verified executable path) are verified ready; Windows PowerShell convention requires `npm.cmd`/`npx.cmd` and direct venv interpreter invocation where activation scripts are restricted, sandbox-restricted operations require supported scoped approval, and Node.js frontend dependency compatibility remains unverified until `ORTHO-P1.2.4`. Architecture approval (`ADR-001`–`ADR-009`) does not authorize paid cloud provisioning, GPU deployment, model downloads, actual local AI inference, or implementation of future phases.
 
 - **Frontend:** React, TypeScript, Tailwind CSS, Three.js, Cornerstone3D
 - **Backend:** Python 3.12 baseline, FastAPI, Pydantic, SQLAlchemy, Alembic
@@ -70,6 +70,7 @@ OrthoOS/
 ├── scripts/                    # Planned local developer helper scripts (placeholder)
 ├── tests/                      # Planned automated test suites (placeholder)
 ├── .env.example                # Non-secret environment variable template
+├── .gitattributes              # Cross-platform line-ending policy (LF/CRLF)
 ├── .gitignore                  # Secret, dataset, build, and cache exclusions
 ├── AGENTS.md                   # Canonical shared AI agent governance rules
 ├── CLAUDE.md                   # Pointer to shared agent governance rules

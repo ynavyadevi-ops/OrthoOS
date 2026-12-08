@@ -1,0 +1,35 @@
+# ==============================================================================
+# OrthoOS .gitattributes — Line-Ending Portability Policy
+# ==============================================================================
+# Ensures consistent LF line endings in Git for cross-platform source/docs/
+# container files while preserving CRLF for Windows batch/command scripts.
+# ==============================================================================
+
+# Auto-detect text files and normalize to LF on checkin by default
+* text=auto eol=lf
+
+# Documentation & repository config
+*.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.env.example text eol=lf
+
+# Python, frontend, data & config formats
+*.py text eol=lf
+*.pyi text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.sql text eol=lf
+*.sh text eol=lf
+
+# Windows batch and command scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
