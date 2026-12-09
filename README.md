@@ -11,8 +11,11 @@
 
 ### Current Status
 
-- **Phase:** `ORTHO-P1.2.3` — Day 2 FastAPI Backend Engineering (`TECHNICALLY_APPROVED` [`PASS_WITH_REVIEWED_EXCEPTIONS`]; `ORTHO-P1.2.3 Git checkpoint`: `PENDING`; Day 1 `COMPLETE`; `ORTHO-P1.2.1` `COMPLETE` at `81cc0ec`; `ORTHO-P1.2.2` `COMPLETE` at `77ca69e`; Day 2 `IN_PROGRESS`; `ORTHO-P1.2.4` `PENDING_AUTHORIZATION`)
-- **Implementation Status:** Modular FastAPI backend (`backend/app/` with `create_app`, typed `Settings` via `ORTHOOS_*`, `TrustedHostMiddleware`, `GET /api/v1/health` liveness route, `/docs`, `/openapi.json`), updated `pyproject.toml` and `uv.lock`, `40` passing automated tests (`pytest`), `ruff`, `mypy backend tests` (`exit 0`, empty-backend exception resolved), `bandit -r backend` (`0` issues, `exit 0`), `pip-audit` (`0` vulnerabilities across `3` audits), and controlled `127.0.0.1:8000` Uvicorn smoke test (`launcher RC 3` after `CTRL_BREAK_EVENT`) complete. **No databases, auth, CRUD, imaging, frontend, CORS, deployed AI models, or cloud resources (`0`) exist yet.** All actual AI inference remains cloud-only.
+- **Phase:** `ORTHO-P1.2.4E` — Frontend & Application Shell Closure (`COMPLETE` [`PASS_WITH_REVIEWED_EXCEPTIONS`]; `ORTHO-P1.2.4A`–`E` technically complete and product-owner approved; `Git checkpoint`: `PENDING_MANUAL_COMMIT_AND_PUSH`; `ORTHO-P1.2.5`: `LOCKED_PENDING_CHECKPOINT`; Day 2 `IN_PROGRESS`)
+- **Implementation Status:**
+  - **Backend (`ORTHO-P1.2.3` at `8014eea`):** Modular FastAPI backend (`backend/app/` with `create_app`, typed `Settings` via `ORTHOOS_*`, `TrustedHostMiddleware`, `GET /api/v1/health` liveness route, `/docs`, `/openapi.json`), `uv.lock`, and `40` passing `pytest` tests preserved unchanged.
+  - **Frontend Shell (`ORTHO-P1.2.4C`–`1.2.4E`, `37` cumulative paths):** Responsive Clinical Precision application shell (`AppShell`, compact `320–767px` bottom nav using `#38BDF8` on `#0F172A` [`8.33:1` contrast] with underline + top border indicator and accessible `More` menu, `64px` rail at `768–1199px`, `248px` sidebar with unwrapped natural brand subtitle at `1200px+`), L1 Articulation SVG mark + [orthoos.svg](file:///C:/Projects/OrthoOS/frontend/public/orthoos.svg), locally bundled SIL OFL `Inter` v4.1 variable & `IBM Plex Mono` Regular `2.5.0` WOFF2 fonts, complete light/dark token system persisted via `orthoos.theme`, bounded 7-route History API navigation + 404 fallback, persistent research boundary banner, Overview dashboard (`—` / `Not available` with full-width metric titles above value/status rows and `"Cloud model evaluations have not started."`), `4` accepted UI/UX corrections (`CORR-001`–`CORR-004`), `6` passing Vitest tests, strict `tsc`/`eslint`/`prettier` checks, clean Vite production build, `0` known vulnerabilities in full and runtime-only npm audits, live `127.0.0.1:5173` / `127.0.0.1:4173` smoke tests, `6` viewport widths (`320/390/768/1024/1280/1440px`) verified by headless browser subagent, and all `7` remaining manual browser checks confirmed passed by the product owner.
+  - **Explicit Exclusions:** No authentication, database operations, uploads, medical imaging processing, Three.js, real analytics, RAG, AI inference, backend API calls, CORS, Vite proxy, or cloud resources (`0`) exist yet. All actual AI inference remains cloud-only.
 - **Target Timeline:** 30 days (December 2–31, 2026)
 - **Target Cloud Host:** Microsoft Azure (planned)
 
@@ -32,22 +35,38 @@ All modules listed below are **PLANNED** and not yet implemented:
 
 ---
 
-## Planned Technology Baseline (Not Yet Installed)
+## Installed & Verified Local Foundation (`ORTHO-P1.2.1`–`ORTHO-P1.2.4E`)
 
-> These technologies represent the planned architecture baseline as of `ORTHO-P1.2.3` (`TECHNICALLY_APPROVED`, `Git checkpoint: PENDING`). Core local toolchains (Git `2.56.1.windows.2`, Python `3.12.10` in adopted `.venv`, isolated `uv 0.13.13` in `.tools/uv-venv`, Node.js `v26.14.0`, `npm.cmd`/`npx.cmd` `11.21.3`, WSL 2 Ubuntu `26.04.1 LTS`, and Docker Desktop `4.101.0` / Engine `29.10.1`), locked Python runtime dependencies (`fastapi==0.165.2`, `uvicorn==0.56.0`, `pydantic==2.14.4`, `pydantic-settings==2.16.4`), and locked dev/audit tools (`ruff==0.17.6`, `mypy==2.4.1`, `pytest==9.2.0`, `bandit==1.9.4`, `pip-audit==2.10.1`, `httpx2==2.18.1`; `61` `uv.lock` entries) are verified, including live localhost Uvicorn HTTP smoke testing (`127.0.0.1:8000`). Reviewed exceptions: unfiltered `bandit -r backend tests` exited `1` with `51` test-only Low `B101` assertion findings (`bandit -r backend`: `0` issues, `exit 0`). Remaining limitations: `GET /api/v1/health` is a deterministic localhost-only liveness endpoint (not a DB/AI readiness check); default `/docs` Swagger UI HTML was verified while external CDN browser asset rendering was not; `TestClient` and live loopback/network checks required scoped permissions outside the sandbox; Python `3.12.10` and system-level `pip 25.0.1` remain separate maintenance risks prior to public deployment; Windows-only `pip-audit` does not certify Linux runtime execution; missing PEP 740 provenance metadata and unverified cryptographic attestations remain noted; and Node.js frontend dependency compatibility remains unverified until `ORTHO-P1.2.4` (`PENDING_AUTHORIZATION`). Architecture approval (`ADR-001`–`ADR-009`) does not authorize paid cloud provisioning, GPU deployment, model downloads, actual local AI inference, or implementation of future phases.
+> **Implemented Local Runtime & Toolchains:** Core development tooling (`Git 2.56.1.windows.2`, `Python 3.12.10` in adopted `.venv`, isolated `uv 0.13.13` in `.tools/uv-venv`, remediated `Node.js v26.15.0` via verified OpenJS Foundation MSI, `npm.cmd`/`npx.cmd 11.21.3`, `WSL 2 Ubuntu 26.04.1 LTS`, `Docker Desktop 4.101.0` / Engine `29.10.1`), locked FastAPI backend (`fastapi==0.165.2`, `uvicorn==0.56.0`, `pydantic==2.14.4`, `pydantic-settings==2.16.4`, dev `ruff`/`mypy`/`pytest`/`bandit`/`pip-audit`/`httpx2`; `61` `uv.lock` entries), and locked React/TypeScript/Vite/Tailwind frontend shell (`22` unchanged exact direct npm pins, `278` `package-lock.json` entries, `242` installed Windows x64 packages [`236` unpacked tarballs + `6` bundled WASI entries, `36` non-Windows optional skipped], `243` root-inclusive `npm ci` audited packages, `0` RSC packages, `npm ls --all --json` `exit 0`, full & runtime `npm audit --json` `0` vulns `exit 0`) are installed and tested on loopback (`127.0.0.1`), with `6` frontend + `40` backend tests passing, `6` viewports verified by automated browser subagent, and all `7` remaining manual browser checks confirmed passed by the product owner. **Preserved reviewed exceptions & limitations:** `bandit -r backend tests` returns exit `1` solely due to `51` reviewed test-only `B101` assertions (`bandit -r backend` exit `0`); Python `3.12.10` and global system `pip 25.0.1` remain open maintenance items (`MAINT-006`); Swagger `/docs` CDN rendering (`MAINT-009`) remains `NOT RUN` automatically; within automated browser checks, JS evaluation (`getComputedStyle` DOM `rgb()`, `document.fonts`, `200%` scaling) was `NOT RUN` (covered instead by product-owner manual browser confirmation, kept distinct from automated browser evidence); prior exceptions (missing pre-repeat recursive `npm ls --all --json` comparison, `132/242` npm packages & `4` Python packages missing provenance attestations, missing `Inter-4.1.zip` upstream release digest, advisory-recheck timing limitation, upstream `IBM-Plex-LICENSE.txt` line `21` whitespace preservation, and Windows wrapper shutdown return codes `255` dev/preview / `3` Uvicorn) remain preserved; and Linux runtime verification (`MAINT-007`) remains pending.
 
-### Running the Local FastAPI Backend (`127.0.0.1:8000` Only)
+### Running & Verifying Locally (`127.0.0.1` Loopback Only)
 
 ```powershell
-# Start the local development liveness server (loopback only)
+# Backend liveness server (127.0.0.1:8000) — press Ctrl+C in the foreground shell to stop gracefully
 C:\Projects\OrthoOS\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-proxy-headers
 
-# Stop in the foreground shell with Ctrl+C, or stop by PID:
-Stop-Process -Id <SERVER_PID>
+# Frontend reproducible install & checks (PowerShell requires npm.cmd / npx.cmd)
+Set-Location C:\Projects\OrthoOS\frontend
+npm.cmd ci --ignore-scripts --strict-peer-deps
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd run format:check
+npm.cmd run test
+npm.cmd run build
+
+# Frontend dev (127.0.0.1:5173) or production preview (127.0.0.1:4173) — press Ctrl+C (or `q` + Enter in Vite CLI) to stop gracefully
+npm.cmd run dev
+npm.cmd run preview
 ```
 
-- **Frontend:** React, TypeScript, Tailwind CSS, Three.js, Cornerstone3D
-- **Backend:** Python 3.12 baseline, FastAPI, Pydantic, SQLAlchemy, Alembic
+---
+
+## Remaining Planned Architecture Baseline (Not Yet Installed)
+
+> These technologies remain **PLANNED** for upcoming phases and are **not** installed or implemented. Architecture approval (`ADR-001`–`ADR-009`) does not authorize paid cloud provisioning, GPU deployment, model downloads, actual local AI inference, or unapproved future phases.
+
+- **Frontend (Future Phases):** Three.js, Cornerstone3D, and functional module workspaces (`OrthoPlan`, `OrthoAtlas`, `OrthoEvidence`, `OrthoAnalytics`)
+- **Backend (Future Phases):** SQLAlchemy, Alembic
 - **Database & Vector Store:** PostgreSQL with `pgvector`
 - **AI Hosting & Integration (Cloud-Only Inference):** All actual AI inference (medical models, general LLMs, and embedding models) runs through remote cloud endpoints (`LangChain`, `LangGraph`, `LangSmith`, `pydicom`); Approach A (Azure ML, Microsoft Foundry, or Hugging Face Inference Endpoints) or Approach B (cloud GPU serving via `vLLM` / `SGLang`); candidate models for Day 15+ evaluation: **MedGemma**, **LingSante** (with **Lingshu** and **Hulu-Med** as alternatives); local deterministic mocks are permitted exclusively for automated testing and never represented as real inference
 - **Data Engineering & Analytics:** Single proposed **ADLS Gen2** storage account (isolated containers), **Azure Data Factory**, **Azure Databricks** (PySpark, Delta Lake Bronze/Silver/Gold Medallion), **Power BI**, plus **Snowflake** and **Microsoft Fabric** as optional runtime integrations and required time-boxed learning objectives (subject to account eligibility, budget, and technical feasibility)
@@ -92,7 +111,47 @@ OrthoOS/
 │   ├── fabric/                 # Planned time-boxed Fabric integration (placeholder)
 │   └── snowflake/              # Planned time-boxed Snowflake integration (placeholder)
 ├── docs/                       # Canonical project governance, specs, and logs
-├── frontend/                   # Planned React/TypeScript/Three.js UI (placeholder)
+├── frontend/
+│   ├── .gitkeep                # Placeholder preserved
+│   ├── .npmrc                  # Registry, TLS, strict engine/peer, ignore-scripts policies
+│   ├── .prettierignore         # Generated artifact exclusions for Prettier
+│   ├── .prettierrc.json        # Code formatting rules
+│   ├── eslint.config.js        # ESLint 10 flat config (TS + React Hooks)
+│   ├── index.html              # App shell HTML + orthoos.svg favicon (no remote fonts/scripts)
+│   ├── package.json            # Exact direct pins (React 19, Vite 8, TS 6, Tailwind v4, Vitest 5)
+│   ├── package-lock.json       # Reproducible lockfile (278 resolved entries)
+│   ├── tsconfig.json           # Root TS solution references
+│   ├── tsconfig.app.json       # Strict app & test TypeScript configuration
+│   ├── tsconfig.node.json      # Strict Vite/Vitest config TypeScript configuration
+│   ├── vite.config.ts          # 127.0.0.1:5173/4173, strict allowedHosts, cors: false
+│   ├── vitest.config.ts        # jsdom test configuration
+│   ├── public/
+│   │   ├── orthoos.svg         # Approved L1 Articulation SVG favicon (#38BDF8 on #0F172A)
+│   │   └── fonts/              # Local WOFF2 web fonts + SIL OFL 1.1 license texts
+│   │       ├── ibm-plex-mono-regular.woff2
+│   │       ├── IBM-Plex-LICENSE.txt
+│   │       ├── inter-variable.woff2
+│   │       └── Inter-LICENSE.txt
+│   └── src/
+│       ├── App.tsx             # Bounded 7-route shell orchestrator & shared theme state
+│       ├── App.test.tsx        # Automated Vitest/RTL shell, routing, theme, and a11y tests
+│       ├── index.css           # Tailwind v4 tokens, @font-face, focus/motion & responsive rules
+│       ├── main.tsx            # Pre-render theme sync + React root mount
+│       ├── router.ts           # Bounded 7-route History API adapter
+│       ├── theme.ts            # `orthoos.theme` persistence helper with safe fallback
+│       ├── components/
+│       │   ├── AppShell.tsx    # Skip link, sticky header, disclaimer, responsive content grid
+│       │   ├── Brand.tsx       # L1 Articulation inline SVG mark & accessible wordmark
+│       │   ├── Navigation.tsx  # Sidebar (1200px+), rail (768–1199px), bottom+More (<768px)
+│       │   └── ui.tsx          # StatusBadge, MetricCard, SurfaceCard, AppLink, ThemeToggle, Disclaimer
+│       ├── pages/
+│       │   ├── About.tsx       # Scope, safety boundaries, font attribution & SPA fallback note
+│       │   ├── ModulePage.tsx  # Accent-coded placeholder pages (Plan, Atlas, Evidence, Analytics)
+│       │   ├── NotFound.tsx    # Accessible 404 route with return link
+│       │   ├── Overview.tsx    # Honest unavailable metrics, module links, availability panel
+│       │   └── Settings.tsx    # Synchronized Light/Dark preference controls (`orthoos.theme`)
+│       └── test/
+│           └── setup.ts        # jest-dom Vitest setup + history/storage cleanup hooks
 ├── infrastructure/             # Planned IaC and container configs (placeholder)
 ├── scripts/                    # Planned local developer helper scripts (placeholder)
 ├── tests/
@@ -127,7 +186,8 @@ Read these documents in order before proposing or writing code:
 6. [docs/DECISIONS.md](file:///C:/Projects/OrthoOS/docs/DECISIONS.md) — Architecture Decision Records (`PROPOSED` vs `APPROVED`).
 7. [docs/SECURITY.md](file:///C:/Projects/OrthoOS/docs/SECURITY.md) — Security controls, remote inference auth, upload validation, RBAC, and cloud cost/quota controls.
 8. [docs/DATA_GOVERNANCE.md](file:///C:/Projects/OrthoOS/docs/DATA_GOVERNANCE.md) — Synthetic/de-identified data rules, DICOM safety, licensing, and AI data boundaries.
-9. [docs/LEARNING_LOG.md](file:///C:/Projects/OrthoOS/docs/LEARNING_LOG.md) — Product owner's daily engineering learning guide and personal notes template.
+9. [docs/DESIGN_SYSTEM.md](file:///C:/Projects/OrthoOS/docs/DESIGN_SYSTEM.md) — Clinical Precision Design System V1.0 specification, tokens, font hashes, and component state contracts.
+10. [docs/LEARNING_LOG.md](file:///C:/Projects/OrthoOS/docs/LEARNING_LOG.md) — Product owner's daily engineering learning guide and personal notes template.
 
 ---
 

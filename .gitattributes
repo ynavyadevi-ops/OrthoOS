@@ -33,3 +33,6 @@
 # Windows batch and command scripts
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# Preserve original upstream license bytes
+frontend/public/fonts/IBM-Plex-LICENSE.txt -text !eol
