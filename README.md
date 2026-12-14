@@ -11,11 +11,12 @@
 
 ### Current Status
 
-- **Phase:** `ORTHO-P1.2.4E` — Frontend & Application Shell Closure (`COMPLETE` [`PASS_WITH_REVIEWED_EXCEPTIONS`]; `ORTHO-P1.2.4A`–`E` technically complete and product-owner approved; `Git checkpoint`: `PENDING_MANUAL_COMMIT_AND_PUSH`; `ORTHO-P1.2.5`: `LOCKED_PENDING_CHECKPOINT`; Day 2 `IN_PROGRESS`)
+- **Phase:** `ORTHO-P1.2.5E` — API Communication Documentation Closure (`ORTHO-P1.2.5A`–`C`: `ACCEPTED`; `ORTHO-P1.2.5D`: `ACCEPTED_WITH_DEFERRED_BROWSER_VERIFICATION`; `ORTHO-P1.2.5E`: `PENDING_FINAL_REVIEW`; `Git checkpoint`: `PENDING_MANUAL_COMMIT_AND_PUSH`; `ORTHO-P1.2.6`: `LOCKED_PENDING_CHECKPOINT`; Day 2 `IN_PROGRESS`)
 - **Implementation Status:**
-  - **Backend (`ORTHO-P1.2.3` at `8014eea`):** Modular FastAPI backend (`backend/app/` with `create_app`, typed `Settings` via `ORTHOOS_*`, `TrustedHostMiddleware`, `GET /api/v1/health` liveness route, `/docs`, `/openapi.json`), `uv.lock`, and `40` passing `pytest` tests preserved unchanged.
-  - **Frontend Shell (`ORTHO-P1.2.4C`–`1.2.4E`, `37` cumulative paths):** Responsive Clinical Precision application shell (`AppShell`, compact `320–767px` bottom nav using `#38BDF8` on `#0F172A` [`8.33:1` contrast] with underline + top border indicator and accessible `More` menu, `64px` rail at `768–1199px`, `248px` sidebar with unwrapped natural brand subtitle at `1200px+`), L1 Articulation SVG mark + [orthoos.svg](file:///C:/Projects/OrthoOS/frontend/public/orthoos.svg), locally bundled SIL OFL `Inter` v4.1 variable & `IBM Plex Mono` Regular `2.5.0` WOFF2 fonts, complete light/dark token system persisted via `orthoos.theme`, bounded 7-route History API navigation + 404 fallback, persistent research boundary banner, Overview dashboard (`—` / `Not available` with full-width metric titles above value/status rows and `"Cloud model evaluations have not started."`), `4` accepted UI/UX corrections (`CORR-001`–`CORR-004`), `6` passing Vitest tests, strict `tsc`/`eslint`/`prettier` checks, clean Vite production build, `0` known vulnerabilities in full and runtime-only npm audits, live `127.0.0.1:5173` / `127.0.0.1:4173` smoke tests, `6` viewport widths (`320/390/768/1024/1280/1440px`) verified by headless browser subagent, and all `7` remaining manual browser checks confirmed passed by the product owner.
-  - **Explicit Exclusions:** No authentication, database operations, uploads, medical imaging processing, Three.js, real analytics, RAG, AI inference, backend API calls, CORS, Vite proxy, or cloud resources (`0`) exist yet. All actual AI inference remains cloud-only.
+  - **Backend (`ORTHO-P1.2.3` at `8014eea` + `ORTHO-P1.2.5B`):** Modular FastAPI backend (`backend/app/` with `create_app`, typed `Settings` via `ORTHOOS_*`, `TrustedHostMiddleware` executing before development-only `CORSMiddleware` for exact approved origins `http://127.0.0.1:5173`, `http://localhost:5173`, `http://127.0.0.1:4173`, and `http://localhost:4173`, `GET /api/v1/health` liveness route, `/docs`, `/openapi.json`), unchanged `uv.lock`, and `77` passing `pytest` tests (`40` baseline + `37` CORS unit/integration tests).
+  - **Frontend Shell (`ORTHO-P1.2.4A`–`1.2.4E`, committed at `7120579`, `38` paths = `37` original + `.gitattributes` exception):** Responsive Clinical Precision application shell (`AppShell`, compact `320–767px` bottom nav using `#38BDF8` on `#0F172A` [`8.33:1` contrast] with underline + top border indicator and accessible `More` menu, `64px` rail at `768–1199px`, `248px` sidebar with unwrapped natural brand subtitle at `1200px+`), L1 Articulation SVG mark + [orthoos.svg](file:///C:/Projects/OrthoOS/frontend/public/orthoos.svg), locally bundled SIL OFL `Inter` v4.1 variable & `IBM Plex Mono` Regular `2.5.0` WOFF2 fonts (`frontend/public/fonts/IBM-Plex-LICENSE.txt -text !eol` preserving original CRLF bytes and line `21` whitespace), light/dark token system (`orthoos.theme`), bounded 7-route History API navigation + 404 fallback, persistent research boundary banner, Overview dashboard (`—` / `Not available` with `"Cloud model evaluations have not started."`), `4` accepted UI/UX corrections (`CORR-001`–`CORR-004`), `6` passing shell tests, clean Vite build, `6` viewports verified by headless browser subagent, and `7` manual browser checks confirmed by product owner.
+  - **Frontend API Client Foundation (`ORTHO-P1.2.5C`–`D`):** Isolated Fetch/AbortController client under `frontend/src/api/` ([config.ts](file:///C:/Projects/OrthoOS/frontend/src/api/config.ts), [client.ts](file:///C:/Projects/OrthoOS/frontend/src/api/client.ts), [health.ts](file:///C:/Projects/OrthoOS/frontend/src/api/health.ts)) with strict `VITE_API_BASE_URL` pre-URL-normalization validation (`http://127.0.0.1:8000`), `1–30000ms` timeout bounds, runtime `/api/v1/health` `GET`-only restriction, `credentials: "omit"`, `redirect: "error"`, exact `application/json` validation, plain-object 4-key response validation (`checkedAs: "api_liveness"`), and `58` new Vitest unit tests (`64` frontend tests total; `141` combined tests). Not yet wired into React UI components (deferred to `1.2.6`).
+  - **Explicit Exclusions:** No UI-triggered backend calls (`App.tsx` renders offline until `1.2.6`), Vite proxy, authentication, database operations, uploads, medical imaging processing, Three.js, real analytics, RAG, AI inference, or cloud resources (`0`) exist yet. All actual AI inference remains cloud-only.
 - **Target Timeline:** 30 days (December 2–31, 2026)
 - **Target Cloud Host:** Microsoft Azure (planned)
 
@@ -35,9 +36,9 @@ All modules listed below are **PLANNED** and not yet implemented:
 
 ---
 
-## Installed & Verified Local Foundation (`ORTHO-P1.2.1`–`ORTHO-P1.2.4E`)
+## Installed & Verified Local Foundation (`ORTHO-P1.2.1`–`ORTHO-P1.2.5D`)
 
-> **Implemented Local Runtime & Toolchains:** Core development tooling (`Git 2.56.1.windows.2`, `Python 3.12.10` in adopted `.venv`, isolated `uv 0.13.13` in `.tools/uv-venv`, remediated `Node.js v26.15.0` via verified OpenJS Foundation MSI, `npm.cmd`/`npx.cmd 11.21.3`, `WSL 2 Ubuntu 26.04.1 LTS`, `Docker Desktop 4.101.0` / Engine `29.10.1`), locked FastAPI backend (`fastapi==0.165.2`, `uvicorn==0.56.0`, `pydantic==2.14.4`, `pydantic-settings==2.16.4`, dev `ruff`/`mypy`/`pytest`/`bandit`/`pip-audit`/`httpx2`; `61` `uv.lock` entries), and locked React/TypeScript/Vite/Tailwind frontend shell (`22` unchanged exact direct npm pins, `278` `package-lock.json` entries, `242` installed Windows x64 packages [`236` unpacked tarballs + `6` bundled WASI entries, `36` non-Windows optional skipped], `243` root-inclusive `npm ci` audited packages, `0` RSC packages, `npm ls --all --json` `exit 0`, full & runtime `npm audit --json` `0` vulns `exit 0`) are installed and tested on loopback (`127.0.0.1`), with `6` frontend + `40` backend tests passing, `6` viewports verified by automated browser subagent, and all `7` remaining manual browser checks confirmed passed by the product owner. **Preserved reviewed exceptions & limitations:** `bandit -r backend tests` returns exit `1` solely due to `51` reviewed test-only `B101` assertions (`bandit -r backend` exit `0`); Python `3.12.10` and global system `pip 25.0.1` remain open maintenance items (`MAINT-006`); Swagger `/docs` CDN rendering (`MAINT-009`) remains `NOT RUN` automatically; within automated browser checks, JS evaluation (`getComputedStyle` DOM `rgb()`, `document.fonts`, `200%` scaling) was `NOT RUN` (covered instead by product-owner manual browser confirmation, kept distinct from automated browser evidence); prior exceptions (missing pre-repeat recursive `npm ls --all --json` comparison, `132/242` npm packages & `4` Python packages missing provenance attestations, missing `Inter-4.1.zip` upstream release digest, advisory-recheck timing limitation, upstream `IBM-Plex-LICENSE.txt` line `21` whitespace preservation, and Windows wrapper shutdown return codes `255` dev/preview / `3` Uvicorn) remain preserved; and Linux runtime verification (`MAINT-007`) remains pending.
+> **Implemented Local Runtime & Toolchains:** Core development tooling (`Git 2.56.1.windows.2`, `Python 3.12.10` in adopted `.venv`, isolated `uv 0.13.13` in `.tools/uv-venv`, remediated `Node.js v26.15.0` via verified OpenJS Foundation MSI, `npm.cmd`/`npx.cmd 11.21.3`, `WSL 2 Ubuntu 26.04.1 LTS`, `Docker Desktop 4.101.0` / Engine `29.10.1`), locked FastAPI backend (`fastapi==0.165.2`, `uvicorn==0.56.0`, `pydantic==2.14.4`, `pydantic-settings==2.16.4`, dev `ruff`/`mypy`/`pytest`/`bandit`/`pip-audit`/`httpx2`; `61` `uv.lock` entries), and locked React/TypeScript/Vite/Tailwind frontend (`22` unchanged exact direct npm pins, `278` `package-lock.json` entries, `242` installed Windows x64 packages [`236` unpacked tarballs + `6` bundled WASI entries, `36` non-Windows optional skipped], `243` root-inclusive `npm ci` audited packages, `0` RSC packages, `npm ls --all --json` `exit 0`) are verified on loopback (`127.0.0.1`) with **zero new dependencies**. Combined verification under `ORTHO-P1.2.5D`: **`141` passing tests** (`77` backend `pytest` + `64` frontend `vitest`), strict `ruff`/`mypy`/`tsc`/`eslint`/`prettier` (`exit 0`), clean Vite production build (`27` modules, `exit 0`), `4` Python dependency audits (`exit 0`, `0` vulns) + `2` npm dependency audits (`exit 0`, `0` vulns), `0` backend Bandit findings (`bandit -r backend` `exit 0`), and live `127.0.0.1:8000` HTTP/CORS/TrustedHost verification (`200` health/preflights for approved origins, `400` rejected methods/headers/private-network/unapproved origins, `400 Invalid host header` before CORS). **Deferred browser checks (`DEFERRED`, not `PASSED`):** actual browser API client execution (`1.2.6`), backend-unavailable browser behavior (`1.2.6`), browser CORS denial (`1.2.7`), and initial browser render network verification (superseded by planned `1.2.6` integration; existing zero-fetch automated evidence preserved). **Preserved reviewed exceptions & limitations:** `bandit -r backend tests` returns exit `1` solely due to `99` reviewed test-only `B101` assertions; partial explicit abort-listener cleanup test coverage in `client.test.ts` (strengthen in `1.2.7`); automated browser JS evaluation unavailable; forced server termination during `1.2.5D` verification with verified zero remaining listeners (not graceful shutdown); Python `3.12.10` and system `pip 25.0.1` maintenance (`MAINT-006`); Swagger `/docs` rendering (`MAINT-009`); existing jsdom Ctrl+click notice; pattern-only secret scanning (`MAINT-008`); prior `1.2.4` exceptions (missing pre-repeat `npm ls --all --json` comparison, provenance/Inter digest/advisory timing, preserved upstream `IBM-Plex-LICENSE.txt` line `21` whitespace via `.gitattributes`, prior `1.2.3`/`1.2.4` wrapper shutdown return codes); and pending Linux runtime verification (`MAINT-007`).
 
 ### Running & Verifying Locally (`127.0.0.1` Loopback Only)
 
@@ -91,7 +92,7 @@ OrthoOS/
 │   ├── __init__.py
 │   └── app/
 │       ├── __init__.py
-│       ├── main.py             # FastAPI create_app factory & TrustedHostMiddleware
+│       ├── main.py             # FastAPI create_app factory, TrustedHostMiddleware & dev CORSMiddleware
 │       ├── api/
 │       │   ├── __init__.py
 │       │   ├── router.py       # Versioned API router composition
@@ -100,7 +101,7 @@ OrthoOS/
 │       │       └── health.py   # GET /api/v1/health liveness endpoint
 │       ├── core/
 │       │   ├── __init__.py
-│       │   └── config.py       # Typed Pydantic Settings (ORTHOOS_*)
+│       │   └── config.py       # Typed Pydantic Settings (ORTHOOS_*, hosts, cors_allowed_origins)
 │       └── schemas/
 │           ├── __init__.py
 │           └── health.py       # Typed HealthResponse schema
@@ -135,6 +136,13 @@ OrthoOS/
 │   └── src/
 │       ├── App.tsx             # Bounded 7-route shell orchestrator & shared theme state
 │       ├── App.test.tsx        # Automated Vitest/RTL shell, routing, theme, and a11y tests
+│       ├── api/                # Isolated typed HTTP client foundation (not yet wired to UI)
+│       │   ├── client.ts       # Native Fetch + AbortController GET /api/v1/health transport
+│       │   ├── client.test.ts  # 18 HTTP transport, timeout, abort & cleanup unit tests
+│       │   ├── config.ts       # Strict VITE_API_BASE_URL, timeoutMs & ApiError contract
+│       │   ├── config.test.ts  # 24 API configuration validation unit tests
+│       │   ├── health.ts       # Strict 4-key HealthResponse parser (checkedAs: api_liveness)
+│       │   └── health.test.ts  # 16 health contract validation unit tests
 │       ├── index.css           # Tailwind v4 tokens, @font-face, focus/motion & responsive rules
 │       ├── main.tsx            # Pre-render theme sync + React root mount
 │       ├── router.ts           # Bounded 7-route History API adapter
@@ -157,10 +165,10 @@ OrthoOS/
 ├── tests/
 │   ├── .gitkeep                # Placeholder preserved
 │   ├── integration/
-│   │   └── test_health.py      # Phase 1.2.3 health, host, Swagger & OpenAPI tests
+│   │   └── test_health.py      # Health, TrustedHost, CORS, Swagger & OpenAPI tests (34 tests)
 │   └── unit/
-│       ├── test_config.py      # Phase 1.2.3 Pydantic Settings unit tests
-│       └── test_python_foundation.py  # Phase 1.2.2/1.2.3 Python foundation tests
+│       ├── test_config.py      # Pydantic Settings, host & CORS origin unit tests (36 tests)
+│       └── test_python_foundation.py  # Python packaging & lockfile foundation tests (7 tests)
 ├── .env.example                # Non-secret environment variable template
 ├── .gitattributes              # Cross-platform line-ending policy (LF/CRLF)
 ├── .gitignore                  # Secret, dataset, build, and cache exclusions

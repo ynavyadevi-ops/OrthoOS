@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend.app.api.router import api_router
@@ -23,6 +24,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     application.state.settings = resolved_settings
+    # Register CORSMiddleware before TrustedHostMiddleware so Starlette executes
+    # TrustedHost first on all incoming requests (including OPTIONS preflight).
+    if resolved_settings.environment == "development" and resolved_settings.cors_allowed_origins:
+        application.add_middleware(
+            CORSMiddleware,
+            allow_origins=list(resolved_settings.cors_allowed_origins),
+            allow_methods=["GET"],
+            allow_headers=[],
+            allow_credentials=False,
+            allow_origin_regex=None,
+            allow_private_network=False,
+        )
     application.add_middleware(
         TrustedHostMiddleware,
         allowed_hosts=list(resolved_settings.allowed_hosts),

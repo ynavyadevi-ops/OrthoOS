@@ -9,6 +9,13 @@ from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APPROVED_LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
+APPROVED_LOCAL_CORS_ORIGINS: tuple[str, ...] = (
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+    "http://127.0.0.1:4173",
+    "http://localhost:4173",
+)
+_APPROVED_LOCAL_CORS_ORIGINS_SET = frozenset(APPROVED_LOCAL_CORS_ORIGINS)
 
 
 class Settings(BaseSettings):
@@ -34,6 +41,7 @@ class Settings(BaseSettings):
     docs_enabled: Literal[True] = True
     api_v1_prefix: Literal["/api/v1"] = "/api/v1"
     allowed_hosts: tuple[str, ...] = ("localhost", "127.0.0.1")
+    cors_allowed_origins: tuple[str, ...] = APPROVED_LOCAL_CORS_ORIGINS
 
     @field_validator("allowed_hosts")
     @classmethod
@@ -46,6 +54,23 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"Only approved local hosts {sorted(APPROVED_LOCAL_HOSTS)} are permitted; "
                 f"received disallowed hosts: {invalid_hosts}"
+            )
+        return value
+
+    @field_validator("cors_allowed_origins")
+    @classmethod
+    def validate_cors_allowed_origins(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        """Allow only exact approved local frontend origins without duplicates or wildcards."""
+        if len(set(value)) != len(value):
+            raise ValueError("Duplicate origins are not permitted in cors_allowed_origins.")
+        invalid_origins = [
+            origin for origin in value if origin not in _APPROVED_LOCAL_CORS_ORIGINS_SET
+        ]
+        if invalid_origins:
+            raise ValueError(
+                "Only exact approved local frontend origins "
+                f"{list(APPROVED_LOCAL_CORS_ORIGINS)} are permitted; "
+                f"received disallowed origins: {invalid_origins}"
             )
         return value
 

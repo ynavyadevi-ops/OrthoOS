@@ -6,8 +6,13 @@ from collections.abc import Iterator
 
 import pytest
 from pydantic import ValidationError
+from pydantic_settings import SettingsError
 
-from backend.app.core.config import Settings, get_settings
+from backend.app.core.config import (
+    APPROVED_LOCAL_CORS_ORIGINS,
+    Settings,
+    get_settings,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -95,4 +100,93 @@ def test_reject_disabling_docs_in_development_foundation(monkeypatch: pytest.Mon
     """Verify disabling OpenAPI docs in Phase 1.2.3 development config is rejected."""
     monkeypatch.setenv("ORTHOOS_DOCS_ENABLED", "false")
     with pytest.raises(ValidationError):
+        get_settings()
+
+
+def test_default_cors_allowed_origins(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify default cors_allowed_origins equals the four exact approved local origins."""
+    monkeypatch.delenv("ORTHOOS_CORS_ALLOWED_ORIGINS", raising=False)
+    monkeypatch.delenv("ORTHOOS_ENVIRONMENT", raising=False)
+    settings = get_settings()
+    assert settings.cors_allowed_origins == APPROVED_LOCAL_CORS_ORIGINS
+    assert settings.cors_allowed_origins == (
+        "http://127.0.0.1:5173",
+        "http://localhost:5173",
+        "http://127.0.0.1:4173",
+        "http://localhost:4173",
+    )
+
+
+def test_cors_allowed_origins_subset_and_empty_disable(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify validated subset and empty tuple are accepted cleanly."""
+    monkeypatch.delenv("ORTHOOS_CORS_ALLOWED_ORIGINS", raising=False)
+    subset = Settings(cors_allowed_origins=("http://127.0.0.1:5173",))
+    assert subset.cors_allowed_origins == ("http://127.0.0.1:5173",)
+
+    disabled = Settings(cors_allowed_origins=())
+    assert disabled.cors_allowed_origins == ()
+
+
+def test_reject_duplicate_cors_origins() -> None:
+    """Verify duplicate origins in cors_allowed_origins raise ValidationError."""
+    with pytest.raises(ValidationError):
+        Settings(
+            cors_allowed_origins=(
+                "http://127.0.0.1:5173",
+                "http://127.0.0.1:5173",
+            )
+        )
+
+
+@pytest.mark.parametrize(
+    "bad_origin",
+    [
+        "*",
+        "http://127.0.0.1:*",
+        "^http://localhost:\\d+$",
+        "not-a-url",
+        "null",
+        "https://example.com",
+        "https://127.0.0.1:5173",
+        "ws://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:8000",
+        "http://user:pass@127.0.0.1:5173",
+        "http://127.0.0.1:5173/",
+        "http://127.0.0.1:5173/api",
+        "http://127.0.0.1:5173?foo=bar",
+        "http://127.0.0.1:5173#frag",
+    ],
+)
+def test_reject_disallowed_or_malformed_cors_origins(bad_origin: str) -> None:
+    """Verify wildcards, regexes, credentials, paths, ports, and wrong schemes are rejected."""
+    with pytest.raises(ValidationError):
+        Settings(cors_allowed_origins=(bad_origin,))
+
+
+def test_cors_env_override_parsing_and_validation(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify ORTHOOS_CORS_ALLOWED_ORIGINS env overrides parse valid JSON and reject bad inputs."""
+    monkeypatch.delenv("ORTHOOS_ENVIRONMENT", raising=False)
+    monkeypatch.setenv(
+        "ORTHOOS_CORS_ALLOWED_ORIGINS",
+        '["http://127.0.0.1:5173","http://localhost:4173"]',
+    )
+    settings = get_settings()
+    assert settings.cors_allowed_origins == (
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+    )
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("ORTHOOS_CORS_ALLOWED_ORIGINS", "[]")
+    assert get_settings().cors_allowed_origins == ()
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("ORTHOOS_CORS_ALLOWED_ORIGINS", '["https://evil.example"]')
+    with pytest.raises(ValidationError):
+        get_settings()
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("ORTHOOS_CORS_ALLOWED_ORIGINS", "http://127.0.0.1:5173")
+    with pytest.raises(SettingsError):
         get_settings()
