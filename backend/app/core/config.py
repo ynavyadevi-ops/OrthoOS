@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Literal
+from typing import Final, Literal
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APPROVED_LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
+APPROVED_APP_DESCRIPTION: Final = (
+    "Orthopedic research and education platform. "
+    "Research and educational prototype only — not a clinically validated medical device "
+    "and not for clinical diagnosis or patient care."
+)
 APPROVED_LOCAL_CORS_ORIGINS: tuple[str, ...] = (
     "http://127.0.0.1:5173",
     "http://localhost:5173",
@@ -29,7 +34,11 @@ class Settings(BaseSettings):
     )
 
     app_title: Literal["OrthoOS API"] = "OrthoOS API"
-    app_description: str = (
+    app_description: Literal[
+        "Orthopedic research and education platform. "
+        "Research and educational prototype only — not a clinically validated medical device "
+        "and not for clinical diagnosis or patient care."
+    ] = (
         "Orthopedic research and education platform. "
         "Research and educational prototype only — not a clinically validated medical device "
         "and not for clinical diagnosis or patient care."

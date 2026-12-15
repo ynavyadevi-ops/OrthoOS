@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
+import importlib
+import os
+import sys
+from collections.abc import Iterator
+
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from backend.app.core.config import APPROVED_LOCAL_CORS_ORIGINS, Settings
-from backend.app.main import app, create_app
+from backend.app.core.config import (
+    APPROVED_APP_DESCRIPTION,
+    APPROVED_LOCAL_CORS_ORIGINS,
+    Settings,
+    get_settings,
+)
 
 EXPECTED_HEALTH_PAYLOAD = {
     "status": "healthy",
@@ -16,10 +26,28 @@ EXPECTED_HEALTH_PAYLOAD = {
 }
 
 
+def _create_isolated_app(settings: Settings | None = None) -> FastAPI:
+    """Import and invoke create_app lazily after autouse environment isolation executes."""
+    from backend.app.main import create_app
+
+    return create_app(settings=settings)
+
+
+@pytest.fixture(autouse=True)
+def _isolate_orthoos_env_and_cache(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Ensure ambient ORTHOOS_* env vars and get_settings cache never leak across tests."""
+    for env_key in tuple(os.environ):
+        if env_key.upper().startswith("ORTHOOS_"):
+            monkeypatch.delenv(env_key, raising=False)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 @pytest.fixture
 def client() -> TestClient:
-    """Return a TestClient bound to an approved local base URL."""
-    return TestClient(app, base_url="http://127.0.0.1")
+    """Return a TestClient bound to an isolated fresh app instance and local base URL."""
+    return TestClient(_create_isolated_app(), base_url="http://127.0.0.1")
 
 
 def test_health_endpoint_returns_expected_json(client: TestClient) -> None:
@@ -62,7 +90,7 @@ def test_unapproved_host_header_returns_400(client: TestClient, bad_host: str) -
 @pytest.mark.parametrize("approved_base_url", ["http://127.0.0.1", "http://localhost"])
 def test_both_approved_local_hosts_succeed(approved_base_url: str) -> None:
     """Verify both approved local hosts work cleanly through TrustedHostMiddleware."""
-    local_client = TestClient(app, base_url=approved_base_url)
+    local_client = TestClient(_create_isolated_app(), base_url=approved_base_url)
     response = local_client.get("/api/v1/health")
     assert response.status_code == 200
     assert response.json() == EXPECTED_HEALTH_PAYLOAD
@@ -86,6 +114,7 @@ def test_openapi_schema_contains_health_route_and_model(client: TestClient) -> N
     schema = response.json()
     assert schema["info"]["title"] == "OrthoOS API"
     assert schema["info"]["version"] == "0.1.0"
+    assert schema["info"]["description"] == APPROVED_APP_DESCRIPTION
     assert "/api/v1/health" in schema["paths"]
 
     health_get = schema["paths"]["/api/v1/health"]["get"]
@@ -96,9 +125,10 @@ def test_openapi_schema_contains_health_route_and_model(client: TestClient) -> N
 
 def test_application_factory_creates_isolated_instance() -> None:
     """Verify create_app creates isolated FastAPI instances with independent settings."""
+    default_app = _create_isolated_app()
     isolated_settings = Settings(allowed_hosts=("localhost",))
-    isolated_app = create_app(settings=isolated_settings)
-    assert isolated_app is not app
+    isolated_app = _create_isolated_app(settings=isolated_settings)
+    assert isolated_app is not default_app
 
     localhost_client = TestClient(isolated_app, base_url="http://localhost")
     assert localhost_client.get("/api/v1/health").status_code == 200
@@ -258,7 +288,7 @@ def test_trusted_host_rejects_invalid_host_before_cors_on_get_and_preflight(
 
 def test_cors_subset_and_disabled_allowlist_behavior() -> None:
     """Verify subset allowlist and empty tuple disablement work per app instance."""
-    subset_app = create_app(Settings(cors_allowed_origins=("http://127.0.0.1:5173",)))
+    subset_app = _create_isolated_app(Settings(cors_allowed_origins=("http://127.0.0.1:5173",)))
     subset_client = TestClient(subset_app, base_url="http://127.0.0.1")
 
     allowed_resp = subset_client.get(
@@ -275,7 +305,7 @@ def test_cors_subset_and_disabled_allowlist_behavior() -> None:
     assert omitted_resp.status_code == 200
     assert "access-control-allow-origin" not in omitted_resp.headers
 
-    disabled_app = create_app(Settings(cors_allowed_origins=()))
+    disabled_app = _create_isolated_app(Settings(cors_allowed_origins=()))
     disabled_client = TestClient(disabled_app, base_url="http://127.0.0.1")
     no_cors_get = disabled_client.get(
         "/api/v1/health",
@@ -313,8 +343,9 @@ def test_non_development_cors_guard_validation_bypass_simulation() -> None:
         allowed_hosts=("localhost", "127.0.0.1"),
         cors_allowed_origins=APPROVED_LOCAL_CORS_ORIGINS,
     )
-    non_dev_app = create_app(settings=simulated_settings)
-    assert [getattr(mw.cls, "__name__", "") for mw in app.user_middleware] == [
+    default_app = _create_isolated_app()
+    non_dev_app = _create_isolated_app(settings=simulated_settings)
+    assert [getattr(mw.cls, "__name__", "") for mw in default_app.user_middleware] == [
         "TrustedHostMiddleware",
         "CORSMiddleware",
     ]
@@ -339,3 +370,40 @@ def test_non_development_cors_guard_validation_bypass_simulation() -> None:
         ).status_code
         == 405
     )
+
+
+def test_integration_fixture_isolates_settings_from_ambient_orthoos_env(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify integration Settings resolution respects per-test overrides without leaking."""
+    monkeypatch.setenv("ORTHOOS_CORS_ALLOWED_ORIGINS", '["http://127.0.0.1:5173"]')
+    isolated_settings = get_settings()
+    assert isolated_settings.cors_allowed_origins == ("http://127.0.0.1:5173",)
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("orthoos_environment", "development")
+    default_after_clear = Settings()
+    assert default_after_clear.app_description == APPROVED_APP_DESCRIPTION
+
+
+def test_exported_asgi_app_uses_isolated_environment_and_clean_collection() -> None:
+    """Verify exported backend.app.main.app resolves clean defaults after fixture isolation."""
+    import backend.app.main as main_module
+
+    reloaded_main = importlib.reload(main_module)
+    exported_app = reloaded_main.app
+    assert isinstance(exported_app, FastAPI)
+
+    asgi_client = TestClient(exported_app, base_url="http://127.0.0.1")
+    health_resp = asgi_client.get(
+        "/api/v1/health",
+        headers={"Origin": "http://127.0.0.1:5173"},
+    )
+    assert health_resp.status_code == 200
+    assert health_resp.json() == EXPECTED_HEALTH_PAYLOAD
+    assert health_resp.headers.get("access-control-allow-origin") == "http://127.0.0.1:5173"
+
+    openapi_resp = asgi_client.get("/openapi.json")
+    assert openapi_resp.status_code == 200
+    assert openapi_resp.json()["info"]["description"] == APPROVED_APP_DESCRIPTION
+    assert "backend.app.main" in sys.modules

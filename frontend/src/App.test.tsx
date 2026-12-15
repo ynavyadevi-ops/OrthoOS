@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App.tsx";
@@ -21,6 +21,8 @@ function createJsonHealthResponse(): Response {
 
 describe("OrthoOS application shell and Clinical Precision foundation", () => {
   afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
 
@@ -133,6 +135,89 @@ describe("OrthoOS application shell and Clinical Precision foundation", () => {
     expect(screen.getByText("The API returned an unexpected response.")).toBeInTheDocument();
     expect(screen.queryByText(/raw-server-detail/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
+  });
+
+  it("displays safe HTTP error state without raw body leakage on HTTP 503", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response("INTERNAL_DB_SENSITIVE_STACK_TRACE", {
+        status: 503,
+        headers: { "Content-Type": "text/plain" },
+      }),
+    );
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Check failed")).toBeInTheDocument();
+    });
+    expect(screen.getByText("The API check returned an error.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
+    expect(screen.queryByText(/INTERNAL_DB_SENSITIVE_STACK_TRACE/i)).not.toBeInTheDocument();
+  });
+
+  it("displays safe Unavailable timeout state without stale connected metadata after timeout", async () => {
+    vi.useFakeTimers();
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(createJsonHealthResponse())
+      .mockImplementationOnce((_input, init) => {
+        const signal = init?.signal;
+        return new Promise<Response>((_resolve, reject) => {
+          signal?.addEventListener(
+            "abort",
+            () => reject(new DOMException("Aborted", "AbortError")),
+            { once: true },
+          );
+        });
+      });
+
+    window.history.replaceState({}, "", "/");
+    render(<App />);
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(screen.getByText("Connected")).toBeInTheDocument();
+    expect(screen.getByText("Last check successful.")).toBeInTheDocument();
+
+    const refreshButton = screen.getByRole("button", { name: "Refresh" });
+    fireEvent.click(refreshButton);
+
+    expect(screen.getByText("Checking")).toBeInTheDocument();
+    expect(screen.queryByText("Last check successful.")).not.toBeInTheDocument();
+    expect(screen.queryByText("0.1.0")).not.toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("Unavailable")).toBeInTheDocument();
+    expect(screen.getByText("The API did not respond in time.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
+    expect(screen.queryByText("Last check successful.")).not.toBeInTheDocument();
+    expect(screen.queryByText("0.1.0")).not.toBeInTheDocument();
+  });
+
+  it("displays safe configuration failure without calling fetch or leaking credentials on invalid VITE_API_BASE_URL", async () => {
+    vi.stubEnv("VITE_API_BASE_URL", "https://synthetic-user:synthetic-secret@invalid.example:9000");
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+
+    window.history.replaceState({}, "", "/");
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Check failed")).toBeInTheDocument();
+    });
+    expect(screen.getByText("API configuration is invalid.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(screen.queryByText(/synthetic-user/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/synthetic-secret/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/invalid\.example/i)).not.toBeInTheDocument();
   });
 
   it("aborts pending health check on route departure and makes zero health requests when unrelated routes render directly", async () => {
