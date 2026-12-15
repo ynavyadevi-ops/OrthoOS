@@ -153,7 +153,7 @@ export function ThemeToggleButton({ theme, onToggle }: ThemeToggleButtonProps) {
       onClick={onToggle}
       aria-pressed={isDark}
       aria-label={`Appearance mode: ${isDark ? "Dark" : "Light"}. Switch to ${isDark ? "Light" : "Dark"}.`}
-      className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border-control bg-subtle px-3 py-2 text-sm leading-5 font-medium text-primary transition-colors duration-[180ms] hover:border-action-primary"
+      className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border-control bg-subtle px-3 py-2 text-sm leading-5 font-medium text-primary transition-[border-color] duration-[180ms] hover:border-action-primary"
     >
       <span
         className="inline-block h-2.5 w-2.5 rounded-full bg-action-primary"

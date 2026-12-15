@@ -1,13 +1,38 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App.tsx";
 import { MANDATORY_RESEARCH_DISCLAIMER } from "./components/ui.tsx";
 import { THEME_STORAGE_KEY } from "./theme.ts";
 
+const VALID_HEALTH_JSON = {
+  status: "healthy",
+  service: "OrthoOS",
+  version: "0.1.0",
+  environment: "development",
+} as const;
+
+function createJsonHealthResponse(): Response {
+  return new Response(JSON.stringify(VALID_HEALTH_JSON), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
 describe("OrthoOS application shell and Clinical Precision foundation", () => {
-  it("renders the Overview dashboard with honest unavailable metrics, planned availability, and mandatory disclaimer", () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch");
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders the Overview dashboard with live Backend API Checking -> Connected states and honest unavailable placeholders", async () => {
+    let resolveHealthFetch!: (res: Response) => void;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveHealthFetch = resolve;
+        }),
+    );
+
     render(<App />);
 
     expect(
@@ -19,17 +44,129 @@ describe("OrthoOS application shell and Clinical Precision foundation", () => {
     expect(screen.getAllByText("—")).toHaveLength(4);
     expect(screen.getAllByText("Not available")).toHaveLength(4);
     expect(screen.getByText("Cloud model evaluations have not started.")).toBeInTheDocument();
-    expect(
-      screen.queryByText("No local or cloud model evaluations are executed yet."),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText("Not connected")).toBeInTheDocument();
-    expect(screen.getByText(/communication is not implemented/i)).toBeInTheDocument();
-    expect(fetchSpy).not.toHaveBeenCalled();
 
-    fetchSpy.mockRestore();
+    expect(screen.getByText("Checking")).toBeInTheDocument();
+    const checkingButton = screen.getByRole("button", { name: "Checking…" });
+    expect(checkingButton).toBeDisabled();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe("http://127.0.0.1:8000/api/v1/health");
+
+    resolveHealthFetch(createJsonHealthResponse());
+
+    const availabilityHeading = screen.getByRole("heading", {
+      level: 2,
+      name: "System availability",
+    });
+    const availabilitySection = availabilityHeading.closest("section");
+    expect(availabilitySection).not.toBeNull();
+    const scoped = within(availabilitySection!);
+
+    await waitFor(() => {
+      expect(scoped.getByText("Connected")).toBeInTheDocument();
+    });
+    expect(scoped.getByText("Last check successful.")).toBeInTheDocument();
+    expect(scoped.getByText("OrthoOS")).toBeInTheDocument();
+    expect(scoped.getByText("0.1.0")).toBeInTheDocument();
+    expect(scoped.getByText("development")).toBeInTheDocument();
+    expect(
+      scoped.getByText(
+        "API HTTP liveness only — does not verify database, cloud AI or clinical readiness.",
+      ),
+    ).toBeInTheDocument();
+    expect(scoped.getByRole("button", { name: "Refresh" })).toBeEnabled();
+  });
+
+  it("handles Backend API network failure with Retry recovery and manual Refresh", async () => {
+    const user = userEvent.setup();
+    let resolveRefresh!: (res: Response) => void;
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValueOnce(createJsonHealthResponse())
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolveRefresh = resolve;
+          }),
+      );
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Unavailable")).toBeInTheDocument();
+    });
+    expect(screen.getByText("Unable to reach the backend API.")).toBeInTheDocument();
+
+    const retryButton = screen.getByRole("button", { name: "Retry" });
+    await user.click(retryButton);
+
+    await waitFor(() => {
+      expect(screen.getByText("Connected")).toBeInTheDocument();
+    });
+
+    const refreshButton = screen.getByRole("button", { name: "Refresh" });
+    await user.click(refreshButton);
+    expect(screen.getByText("Checking")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Checking…" })).toBeDisabled();
+
+    resolveRefresh(createJsonHealthResponse());
+    await waitFor(() => {
+      expect(screen.getByText("Connected")).toBeInTheDocument();
+    });
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it("displays safe unexpected-response error messaging when API payload violates contract", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ unexpected: "raw-server-detail" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Check failed")).toBeInTheDocument();
+    });
+    expect(screen.getByText("The API returned an unexpected response.")).toBeInTheDocument();
+    expect(screen.queryByText(/raw-server-detail/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeEnabled();
+  });
+
+  it("aborts pending health check on route departure and makes zero health requests when unrelated routes render directly", async () => {
+    const user = userEvent.setup();
+    let capturedSignal: AbortSignal | undefined;
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementationOnce((_input, init) => {
+      capturedSignal = init?.signal ?? undefined;
+      return new Promise<Response>(() => {});
+    });
+
+    const first = render(<App />);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(capturedSignal?.aborted).toBe(false);
+
+    const primaryNav = screen.getByRole("navigation", { name: "Primary navigation" });
+    await user.click(within(primaryNav).getByRole("link", { name: "OrthoPlan" }));
+    expect(capturedSignal?.aborted).toBe(true);
+    expect(screen.getByRole("heading", { level: 1, name: "OrthoPlan" })).toBeInTheDocument();
+    first.unmount();
+
+    fetchSpy.mockClear();
+    for (const routePath of ["/plan", "/atlas", "/evidence", "/analytics", "/settings", "/about"]) {
+      window.history.replaceState({}, "", routePath);
+      const rendered = render(<App />);
+      expect(fetchSpy).not.toHaveBeenCalled();
+      rendered.unmount();
+    }
   });
 
   it("navigates across all seven static routes, updates aria-current and titles, handles popstate, and preserves modified clicks", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+      Promise.resolve(createJsonHealthResponse()),
+    );
     const user = userEvent.setup();
     render(<App />);
 
@@ -98,6 +235,9 @@ describe("OrthoOS application shell and Clinical Precision foundation", () => {
   });
 
   it("supports direct route entry and renders an accessible 404 page with disclaimer and return link", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+      Promise.resolve(createJsonHealthResponse()),
+    );
     const user = userEvent.setup();
     window.history.replaceState({}, "", "/unknown/module");
     render(<App />);
@@ -178,6 +318,9 @@ describe("OrthoOS application shell and Clinical Precision foundation", () => {
   });
 
   it("opens, selects from, and dismisses the compact More navigation menu via Escape with focus restoration", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+      Promise.resolve(createJsonHealthResponse()),
+    );
     const user = userEvent.setup();
     render(<App />);
 

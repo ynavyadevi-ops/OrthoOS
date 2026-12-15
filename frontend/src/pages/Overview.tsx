@@ -1,3 +1,4 @@
+import { BackendApiStatus } from "../components/BackendApiStatus.tsx";
 import { AppLink, MetricCard, StatusBadge, SurfaceCard } from "../components/ui.tsx";
 
 interface OverviewProps {
@@ -124,15 +125,7 @@ export function Overview({ onNavigate }: OverviewProps) {
         <SurfaceCard className="h-full">
           <h2 className="mb-4 text-xl leading-7 font-semibold text-primary">System availability</h2>
           <dl className="space-y-3">
-            <div className="rounded-lg border border-border-subtle bg-subtle p-3">
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-sm font-semibold text-primary">Backend API</dt>
-                <StatusBadge variant="unavailable" label="Not connected" />
-              </div>
-              <dd className="mt-1 text-xs leading-[18px] text-secondary">
-                Communication is not implemented in the frontend shell phase.
-              </dd>
-            </div>
+            <BackendApiStatus />
 
             <div className="rounded-lg border border-border-subtle bg-subtle p-3">
               <div className="flex items-center justify-between gap-2">
