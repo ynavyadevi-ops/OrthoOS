@@ -28,6 +28,8 @@
 
 # --- Python & Virtual Environments --------------------------------------------
 .venv/
+.tools/
+.cache/
 venv/
 env/
 ENV/
@@ -51,8 +53,12 @@ build/
 node_modules/
 frontend/dist/
 frontend/build/
+coverage/
+frontend/coverage/
 .next/
 .vite/
+.eslintcache
+.prettiercache
 *.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
